@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0d212b" />
+  <title>Legends Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: #f4f6f9; color: #1a1a1a; }
+    
+    /* Public store */
+    .store-bg { background: #f4f6f9; }
+    .btn-cyan { background: #12a150; color: #fff; font-weight: 600; border-radius: 8px; }
+    .btn-cyan:active { background: #0e8441; }
+    .card { background: #fff; border: 1px solid #e5e9ef; border-radius: 12px; }
+    .chip { border: 1px solid #e0e5ea; background: #fff; color: #555; border-radius: 20px; font-size: 13px; padding: 6px 14px; white-space: nowrap; }
+    .chip.on { background: #12a150; border-color: #12a150; color: #fff; }
+    
+    /* Developer Console (dark like Uptodown.dev) */
+    .console { background: #0d212b; color: #e8eef2; min-height: 100vh; }
+    .console-header { background: #0a1a22; border-bottom: 1px solid #1a3340; }
+    .console-card { background: #132a36; border: 1px solid #1e3a48; border-radius: 12px; }
+    .console-input {
+      width: 100%; background: #0d212b; border: 1px solid #2a4a5a; border-radius: 10px;
+      color: #e8eef2; padding: 12px 14px; font-size: 14px;
+    }
+    .console-input:focus { border-color: #12a150; outline: none; }
+    .console-input::placeholder { color: #5a7a8a; }
+    .console-label { display: block; font-size: 12px; color: #8aabb8; margin-bottom: 6px; font-weight: 500; }
+    .btn-console { background: #12a150; color: #fff; font-weight: 600; border-radius: 8px; }
+    .btn-console-yellow { background: #f0b429; color: #1a1a1a; font-weight: 600; border-radius: 8px; }
+    .btn-console-outline { background: transparent; border: 1px solid #2a4a5a; color: #a0c0d0; border-radius: 8px; }
+    .tab { color: #6a8a9a; font-size: 13px; font-weight: 500; padding: 10px 14px; border-bottom: 2px solid transparent; }
+    .tab.active { color: #12a150; border-bottom-color: #12a150; }
+    .status-draft { background: #1e3a48; color: #8aabb8; }
+    .status-pending { background: #3d2e0a; color: #f0b429; }
+    .status-approved { background: #0a2e1a; color: #34d399; }
+    .status-rejected { background: #3d0a0a; color: #f87171; }
+    .dropzone {
+      border: 2px dashed #2a4a5a; border-radius: 12px; background: #0d212b;
+      padding: 32px 16px; text-align: center; transition: border-color .2s;
+    }
+    .dropzone.active { border-color: #12a150; background: #0d2835; }
+    .hide-scroll::-webkit-scrollbar { display: none; }
+    #topList, #latestList, #searchList { background:#fff; border-radius:14px; overflow:hidden; }
+    #topList > *, #latestList > *, #searchList > * { margin:0 !important; border-width:0 0 1px; border-radius:0; }
+  </style>
+</head>
+<body>
+
+<!-- ========== PUBLIC STORE ========== -->
+<div id="storeView">
+  <header class="sticky top-0 z-40 bg-white border-b border-gray-200">
+    <div class="max-w-3xl mx-auto px-3 flex items-center justify-between" style="height:52px">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="showStore('home')">
+        <div class="w-8 h-8 rounded-lg bg-[#12a150] flex items-center justify-center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 8l8-4 8 4-8 4z" fill="#fff"/><path d="M4 12l8-4 8 4-8 4z" fill="#fff" opacity=".85"/><path d="M4 16l8-4 8 4-8 4z" fill="#fff" opacity=".7"/></svg>
+        </div>
+        <div class="leading-none"><div class="font-bold text-[15px]">Legends</div><div class="text-[9px] text-[#12a150] font-semibold -mt-0.5">STORE</div></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="showStore('search')" class="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-600"><i class="fas fa-search text-sm"></i></button>
+        <button id="authBtn" onclick="authToggle()" class="h-9 px-3 rounded-full bg-[#12a150] text-white text-sm font-semibold flex items-center gap-1.5"><i class="fab fa-google text-xs"></i><span>دخول</span></button>
+      </div>
+    </div>
+    <div class="max-w-3xl mx-auto px-3 pb-2"><button onclick="showStore('search');document.getElementById('q').focus()" class="w-full h-11 rounded-full bg-gray-100 text-gray-500 text-sm text-right px-4"><i class="fas fa-search ml-2"></i>ابحث عن لعبة...</button></div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-3 pt-4 pb-24">
+    <section id="s-home">
+      <div class="bg-gradient-to-l from-[#12a150] to-[#0b6b35] rounded-2xl p-5 mb-5 text-white">
+        <h1 class="text-lg font-bold mb-1">ألعاب Android مجانية</h1>
+        <p class="text-sm text-white/85 mb-3">كل لعبة تُراجع قبل النشر</p>
+        <button onclick="openConsole()" class="bg-white text-[#0b6b35] h-9 px-4 rounded-lg text-sm font-bold">لوحة المطور</button>
+      </div>
+      <div class="flex gap-2 overflow-x-auto hide-scroll mb-5" id="cats">
+        <button data-c="all" class="chip on">الكل</button>
+        <button data-c="أكشن" class="chip">أكشن</button>
+        <button data-c="مغامرات" class="chip">مغامرات</button>
+        <button data-c="سباق" class="chip">سباق</button>
+        <button data-c="ألغاز" class="chip">ألغاز</button>
+        <button data-c="رياضة" class="chip">رياضة</button>
+        <button data-c="استراتيجية" class="chip">استراتيجية</button>
+      </div>
+      <div class="mb-5 hidden">
+        <h2 class="font-bold text-[15px] mb-3"><i class="fas fa-star text-amber-400 ml-1"></i> اختيارات المحرر</h2>
+        <div id="editorRow" class="flex gap-3 overflow-x-auto hide-scroll pb-1"></div>
+      </div>
+      <div class="mb-5">
+        <div class="flex justify-between mb-3"><h2 class="font-bold text-[15px]">الأكثر تحميلاً</h2><span id="topCount" class="text-xs text-gray-400"></span></div>
+        <div id="topList" class="space-y-2"></div>
+      </div>
+      <div class="mb-5">
+        <h2 class="font-bold text-[15px] mb-3">أحدث الإصدارات</h2>
+        <div id="latestList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <section id="s-search" class="hidden">
+      <input id="q" type="search" placeholder="ابحث..." class="w-full h-11 px-4 rounded-xl border border-gray-200 mb-4 text-sm" oninput="doSearch()" />
+      <div id="searchList" class="space-y-2"></div>
+      <div id="searchEmpty" class="py-12 text-center text-gray-400 text-sm">اكتب للبحث</div>
+    </section>
+
+    <section id="s-fav" class="hidden">
+      <h2 class="font-bold text-[15px] mb-4">المفضلة</h2>
+      <div id="favList" class="space-y-2"></div>
+      <div id="favEmpty" class="hidden py-16 text-center text-gray-400 text-sm">فارغة</div>
+    </section>
+  </main>
+
+  <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 z-40">
+    <div class="max-w-3xl mx-auto flex justify-around py-1.5">
+      <button onclick="showStore('home')" class="flex flex-col items-center gap-0.5 px-3 py-1.5 text-[#12a150]"><i class="fas fa-house text-lg"></i><span class="text-[10px]">الرئيسية</span></button>
+      <button onclick="showStore('search')" class="flex flex-col items-center gap-0.5 px-3 py-1.5 text-gray-400"><i class="fas fa-magnifying-glass text-lg"></i><span class="text-[10px]">بحث</span></button>
+      <button onclick="openConsole()" class="flex flex-col items-center gap-0.5 px-3 py-1.5 text-gray-400"><i class="fas fa-code text-lg"></i><span class="text-[10px]">المطور</span></button>
+      <button onclick="showStore('fav')" class="flex flex-col items-center gap-0.5 px-3 py-1.5 text-gray-400"><i class="fas fa-heart text-lg"></i><span class="text-[10px]">مفضلة</span></button>
+    </div>
+  </nav>
+</div>
+
+<!-- ========== DEVELOPER CONSOLE (Dark) ========== -->
+<div id="consoleView" class="console hidden">
+  <!-- Console Header -->
+  <header class="console-header sticky top-0 z-40">
+    <div class="max-w-3xl mx-auto px-3 flex items-center justify-between" style="height:52px">
+      <div class="flex items-center gap-3">
+        <button onclick="closeConsole()" class="w-9 h-9 rounded-lg flex items-center justify-center text-[#8aabb8] hover:bg-[#1a3340]"><i class="fas fa-bars"></i></button>
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded bg-[#12a150] flex items-center justify-center">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 8l8-4 8 4-8 4z" fill="#fff"/><path d="M4 12l8-4 8 4-8 4z" fill="#fff" opacity=".8"/></svg>
+          </div>
+          <span class="font-bold text-sm text-white">Legends <span class="text-[#12a150] font-medium">developers</span></span>
+        </div>
+      </div>
+      <button onclick="authToggle()" class="w-9 h-9 rounded-full bg-[#1a3340] flex items-center justify-center text-[#8aabb8]"><i class="fas fa-user"></i></button>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-3 pt-4 pb-8">
+
+    <!-- APPS LIST -->
+    <div id="c-list">
+      <div class="console-card p-4 mb-4 overflow-hidden relative">
+        <div class="absolute inset-0 bg-gradient-to-l from-pink-500/20 to-transparent"></div>
+        <div class="relative">
+          <p class="text-sm font-bold text-white mb-1">Maximize your revenue</p>
+          <p class="text-xs text-[#8aabb8] mb-3">with optimized in-app ad placements</p>
+          <button class="btn-console-outline h-8 px-3 text-xs">START MONETIZING</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-bold text-base text-white">تطبيقاتك <span id="appsCount" class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#12a150] text-xs text-white mr-1">0</span></h2>
+      </div>
+      <p class="text-xs text-[#6a8a9a] mb-4">قائمة التطبيقات المنشورة والتي تخضع حالياً للمراجعة.</p>
+
+      <div class="flex gap-2 mb-4">
+        <button onclick="toast('قريباً')" class="btn-console-yellow h-10 px-4 text-sm flex-1">ادّعِ الملكية</button>
+        <button onclick="showConsolePage('new')" class="btn-console h-10 px-4 text-sm flex-1">إضافة تطبيق جديد</button>
+      </div>
+
+      <div class="relative mb-4">
+        <i class="fas fa-search absolute right-3 top-1/2 -translate-y-1/2 text-[#5a7a8a] text-sm"></i>
+        <input type="search" placeholder="ابحث عن اسم التطبيق..." class="console-input pr-10" id="consoleSearch" oninput="filterMyApps()" />
+      </div>
+
+      <div class="flex text-xs text-[#6a8a9a] mb-2 px-1"><span class="flex-1">اسم التطبيق</span><span>الإجراءات</span></div>
+      <div id="myAppsList" class="space-y-2"></div>
+      <div id="myAppsEmpty" class="hidden py-12 text-center text-[#5a7a8a] text-sm">لا توجد تطبيقات بعد</div>
+    </div>
+
+    <!-- NEW / EDIT APP -->
+    <div id="c-edit" class="hidden">
+      <!-- App header -->
+      <div class="flex items-start gap-4 mb-4">
+        <div id="editIconPreview" class="w-16 h-16 rounded-xl bg-[#1a3340] flex items-center justify-center text-3xl flex-shrink-0 overflow-hidden">
+          <i class="fas fa-gamepad text-[#5a7a8a]"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <h2 id="editTitle" class="font-bold text-lg text-white truncate">تطبيق جديد</h2>
+          <span id="editStatus" class="inline-block mt-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full status-draft">مسودة</span>
+          <div class="mt-2">
+            <button id="btnSubmitReview" onclick="submitForReview()" class="btn-console-yellow h-9 px-4 text-sm">تقديم الطلب للمراجعة</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex border-b border-[#1e3a48] mb-4 overflow-x-auto hide-scroll">
+        <button class="tab active" data-tab="files" onclick="switchTab('files')">الملفات <span id="tabFilesBadge" class="hidden mr-1 w-4 h-4 rounded-full bg-[#12a150] text-[10px] text-white inline-flex items-center justify-center">1</span></button>
+        <button class="tab" data-tab="desc" onclick="switchTab('desc')">الأوصاف</button>
+        <button class="tab" data-tab="shots" onclick="switchTab('shots')">لقطات الشاشة</button>
+        <button class="tab" data-tab="info" onclick="switchTab('info')">معلومة</button>
+      </div>
+
+      <!-- TAB: FILES -->
+      <div id="tab-files">
+        <div class="console-card p-4 mb-4">
+          <h3 class="font-bold text-sm text-white mb-2">الإصدارات</h3>
+          <p class="text-xs text-[#6a8a9a] mb-4">يمكنك تعديل معلومات الملف ثم النقر على "حفظ معلومات الملف".</p>
+          
+          <div class="flex flex-wrap gap-2 mb-4">
+            <button onclick="openUploadModal()" class="btn-console h-9 px-3 text-sm"><i class="fas fa-plus ml-1"></i> إضافة إصدار جديد</button>
+            <button onclick="toast('تم الحفظ')" class="btn-console-outline h-9 px-3 text-sm">حفظ معلومات الملف</button>
+          </div>
+
+          <div id="versionsList" class="space-y-3"></div>
+          <div id="noVersion" class="text-center py-8 text-[#5a7a8a] text-sm">
+            <i class="fas fa-file-arrow-up text-2xl mb-2 block"></i>
+            لم يتم رفع أي ملف بعد. اضغط "إضافة إصدار جديد".
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: DESCRIPTIONS -->
+      <div id="tab-desc" class="hidden">
+        <div class="console-card p-4 mb-4">
+          <h3 class="font-bold text-sm text-white mb-2">الأوصاف</h3>
+          <p class="text-xs text-[#6a8a9a] mb-4">أضف وصفاً قصيراً ووصفاً كاملاً. يجب ألا يقل الوصف الكامل عن 50 كلمة تقريباً.</p>
+          
+          <div class="mb-4">
+            <label class="console-label">اللغة</label>
+            <select class="console-input"><option>العربية</option><option>English</option></select>
+          </div>
+          <div class="mb-4">
+            <label class="console-label">وصف مختصر (حد أقصى 70 حرف) <span id="shortCount">0/70</span></label>
+            <input id="d-short" class="console-input" maxlength="70" oninput="document.getElementById('shortCount').textContent=this.value.length+'/70'" placeholder="سطر جذاب يظهر في القائمة" />
+          </div>
+          <div class="mb-4">
+            <label class="console-label">وصف كامل</label>
+            <textarea id="d-full" class="console-input" rows="6" placeholder="اكتب وصفاً تفصيلياً عن اللعبة..."></textarea>
+          </div>
+          <button onclick="saveDesc()" class="btn-console h-10 px-4 text-sm">حفظ الوصف</button>
+        </div>
+      </div>
+
+      <!-- TAB: SCREENSHOTS -->
+      <div id="tab-shots" class="hidden">
+        <div class="console-card p-4 mb-4">
+          <h3 class="font-bold text-sm text-white mb-2">لقطات الشاشة</h3>
+          <p class="text-xs text-[#6a8a9a] mb-4">يُرجى تقديم 3 لقطات على الأقل. في النسخة الحقيقية يمكن رفع الصور مباشرة.</p>
+          <div class="mb-4">
+            <label class="console-label">لغة اللقطات</label>
+            <select class="console-input"><option>العربية</option><option>English</option></select>
+          </div>
+          <button onclick="toast('في النسخة الحقيقية يمكنك رفع الصور هنا')" class="btn-console h-9 px-3 text-sm"><i class="fas fa-plus ml-1"></i> إضافة</button>
+          <p class="text-xs text-[#5a7a8a] mt-4">لم تقم بتحميل أي صور لهذه اللغة بعد.</p>
+        </div>
+      </div>
+
+      <!-- TAB: INFO -->
+      <div id="tab-info" class="hidden">
+        <div class="console-card p-4 mb-4 space-y-4">
+          <h3 class="font-bold text-sm text-white mb-1">المواصفات العامة</h3>
+          <p class="text-xs text-[#6a8a9a] mb-3">املأ كل حقل بمعلومات عن تطبيقك.</p>
+
+          <div>
+            <label class="console-label">حدد ملف الأيقونة</label>
+            <button onclick="document.getElementById('iconUrl').classList.toggle('hidden')" class="btn-console h-10 px-4 text-sm w-full sm:w-auto"><i class="fas fa-cloud-arrow-up ml-1"></i> حدد ملف الأيقونة</button>
+            <input id="iconUrl" class="console-input mt-2 hidden" placeholder="أو الصق رابط الأيقونة https://..." dir="ltr" oninput="previewIcon(this.value)" />
+          </div>
+
+          <div>
+            <label class="console-label">اسم *</label>
+            <input id="i-name" class="console-input" placeholder="اسم اللعبة" />
+          </div>
+          <div>
+            <label class="console-label">نظام التشغيل *</label>
+            <select id="i-os" class="console-input"><option>أندرويد</option></select>
+          </div>
+          <div>
+            <label class="console-label">الفئة *</label>
+            <select id="i-cat" class="console-input">
+              <option value="">اختر الفئة</option>
+              <option>أكشن</option><option>مغامرات</option><option>سباق</option>
+              <option>ألغاز</option><option>رياضة</option><option>استراتيجية</option><option>أخرى</option>
+            </select>
+          </div>
+          <div>
+            <label class="console-label">اسم الحزمة</label>
+            <input id="i-pkg" class="console-input" placeholder="com.example.game" dir="ltr" />
+          </div>
+          <div>
+            <label class="console-label">الموقع الرسمي</label>
+            <input id="i-web" class="console-input" placeholder="https://" dir="ltr" />
+          </div>
+          <div>
+            <label class="console-label">التصنيف العمري</label>
+            <select id="i-pegi" class="console-input">
+              <option value="3">3+</option><option value="7">7+</option>
+              <option value="12" selected>12+</option><option value="16">16+</option><option value="18">18+</option>
+              <option value="0">لا أحد</option>
+            </select>
+          </div>
+          <div class="flex gap-2 pt-2">
+            <button onclick="toast('قريباً')" class="btn-console flex-1 h-10 text-sm">قيود على البلد</button>
+            <button onclick="toast('قريباً')" class="btn-console flex-1 h-10 text-sm">إدارة تراخيص التطبيقات</button>
+          </div>
+          <button onclick="saveInfo()" class="btn-console w-full h-11 text-sm mt-2">يحفظ</button>
+        </div>
+      </div>
+
+      <button onclick="showConsolePage('list')" class="w-full h-10 text-sm text-[#6a8a9a] mt-2">← العودة للقائمة</button>
+    </div>
+  </main>
+</div>
+
+<!-- UPLOAD APK MODAL (like Uptodown) -->
+<div id="uploadModal" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-black/60" onclick="closeUploadModal()"></div>
+  <div class="absolute bottom-0 inset-x-0 max-h-[90vh] overflow-y-auto bg-[#132a36] rounded-t-2xl border-t border-[#1e3a48]">
+    <div class="p-5">
+      <h3 class="font-bold text-base text-white mb-1 text-center">إضافة ملف / رابط جديد</h3>
+      <p class="text-xs text-[#f0b429] mb-4 text-center"><i class="fas fa-triangle-exclamation ml-1"></i> يرجى التحقق مما إذا كان طلبك يتوافق مع <span class="underline">سياسات النشر</span> قبل تقديمه.</p>
+
+      <div class="mb-4">
+        <label class="console-label">نظام التشغيل</label>
+        <select class="console-input"><option>أندرويد</option></select>
+      </div>
+
+      <p class="text-xs text-[#6a8a9a] mb-3">اختر ملفاً (بحد أقصى 8 جيجابايت). يُرجى استخدام رابط URL للملفات التي يزيد حجمها عن 8 جيجابايت.</p>
+
+      <div class="dropzone mb-3" id="dropzone" onclick="document.getElementById('apkFile').click()">
+        <input type="file" id="apkFile" accept=".apk" class="hidden" onchange="onApkSelected(this)" />
+        <p class="text-sm text-[#8aabb8] mb-3">اسحب وأفلت بعض الملفات هنا أو انقر لتحديدها</p>
+        <button type="button" class="btn-console h-9 px-5 text-sm">تصفح</button>
+      </div>
+
+      <div id="apkSelected" class="hidden mb-3 text-sm text-[#a0c0d0]"></div>
+      <div id="uploadProgress" class="hidden mb-3">
+        <div class="flex justify-between text-xs text-[#8aabb8] mb-1"><span>جارٍ التحميل...</span><span id="progPct">0%</span></div>
+        <div class="h-1.5 bg-[#0d212b] rounded-full overflow-hidden"><div id="progBar" class="h-full bg-[#12a150] transition-all" style="width:0%"></div></div>
+      </div>
+
+      <label class="flex items-center gap-2 text-sm text-[#8aabb8] mb-4 cursor-pointer">
+        <input type="checkbox" id="useUrl" class="rounded" onchange="document.getElementById('urlInput').classList.toggle('hidden', !this.checked)" />
+        استخدم عنوان URL
+      </label>
+      <input id="urlInput" class="console-input mb-4 hidden" placeholder="https://example.com/game.apk" dir="ltr" />
+
+      <div class="flex gap-2">
+        <button onclick="closeUploadModal()" class="btn-console-outline flex-1 h-11 text-sm">إلغاء</button>
+        <button id="btnUpload" onclick="doUploadApk()" class="btn-console flex-1 h-11 text-sm opacity-50" disabled>رفع</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="authM" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-black/50" onclick="closeAuth()"></div>
+  <div class="absolute bottom-0 inset-x-0 bg-white rounded-t-3xl p-6">
+    <div class="w-10 h-1 bg-gray-300 rounded-full mx-auto mb-5"></div>
+    <div class="text-center mb-5">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-[#12a150] flex items-center justify-center"><i class="fab fa-google text-xl text-white"></i></div>
+      <h3 class="font-bold text-lg">تسجيل الدخول</h3>
+    </div>
+    <div class="space-y-2">
+      <button onclick="login('user')" class="w-full flex items-center gap-3 p-3.5 rounded-xl border border-gray-200"><div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center"><i class="fas fa-user text-gray-500"></i></div><div class="text-right flex-1"><div class="font-semibold text-sm">مستخدم</div><div class="text-xs text-gray-500">تصفح وتحميل</div></div></button>
+      <button onclick="login('developer')" class="w-full flex items-center gap-3 p-3.5 rounded-xl border border-gray-200"><div class="w-10 h-10 rounded-full bg-green-50 flex items-center justify-center"><i class="fas fa-code text-[#12a150]"></i></div><div class="text-right flex-1"><div class="font-semibold text-sm">مطور</div><div class="text-xs text-gray-500">نشر وتحديث</div></div></button>
+      <button onclick="login('owner')" class="w-full flex items-center gap-3 p-3.5 rounded-xl border-2 border-[#12a150] bg-green-50"><div class="w-10 h-10 rounded-full bg-[#12a150] flex items-center justify-center"><i class="fas fa-crown text-white"></i></div><div class="text-right flex-1"><div class="font-semibold text-sm">المالك</div><div class="text-xs text-gray-600">مراجعة وقبول</div></div></button>
+    </div>
+    <button onclick="closeAuth()" class="w-full mt-4 py-3 text-sm text-gray-500">إلغاء</button>
+  </div>
+</div>
+
+<!-- DETAIL SHEET (store) -->
+<div id="sheet" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-black/45" onclick="closeSheet()"></div>
+  <div class="absolute bottom-0 inset-x-0 max-h-[90vh] overflow-y-auto bg-white rounded-t-3xl">
+    <div class="w-10 h-1 bg-gray-300 rounded-full mx-auto mt-3"></div>
+    <div class="p-5">
+      <div class="flex gap-4 mb-4">
+        <img id="sImg" class="w-20 h-20 rounded-2xl object-cover bg-gray-100 border flex-shrink-0" />
+        <div class="min-w-0">
+          <h3 id="sName" class="font-bold text-lg leading-tight"></h3>
+          <p id="sDev" class="text-sm text-gray-500 mt-0.5"></p>
+          <div class="text-xs text-gray-400 mt-1"><span id="sCat" class="text-[#12a150] font-medium"></span> • <span id="sVer"></span> • <span id="sSize"></span></div>
+        </div>
+      </div>
+      <button onclick="doDownload()" class="btn-cyan w-full h-12 mb-3"><i class="fas fa-download ml-1"></i> تحميل</button>
+      <p id="sDesc" class="text-sm text-gray-600 leading-relaxed"></p>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-full bg-gray-900 text-white text-sm font-medium opacity-0 pointer-events-none transition-all scale-95"></div>
+
+<script>
+const DEF = [];
+
+let S = { user: null, cat: 'all', editingId: null, currentTab: 'files', tempApk: null };
+
+const DB = {
+  g: () => { const r = localStorage.getItem('ls6'); if (!r) { localStorage.setItem('ls6', JSON.stringify(DEF)); return [...DEF]; } return JSON.parse(r); },
+  save: g => localStorage.setItem('ls6', JSON.stringify(g)),
+  u: () => { const r = localStorage.getItem('lsu6'); return r ? JSON.parse(r) : null; },
+  saveU: u => u ? localStorage.setItem('lsu6', JSON.stringify(u)) : localStorage.removeItem('lsu6'),
+  fav: () => S.user ? JSON.parse(localStorage.getItem('lsf6_'+S.user.id)||'[]') : [],
+  saveF: f => S.user && localStorage.setItem('lsf6_'+S.user.id, JSON.stringify(f))
+};
+
+function init() {
+  S.user = DB.u();
+  updAuth();
+  renderHome();
+  document.querySelectorAll('#cats .chip').forEach(b => b.onclick = () => {
+    document.querySelectorAll('#cats .chip').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); S.cat = b.dataset.c; renderHome();
+  });
+}
+
+function showStore(p) {
+  document.getElementById('storeView').classList.remove('hidden');
+  document.getElementById('consoleView').classList.add('hidden');
+  ['home','search','fav'].forEach(x => document.getElementById('s-'+x).classList.add('hidden'));
+  document.getElementById('s-'+p).classList.remove('hidden');
+  if (p === 'home') renderHome();
+  if (p === 'fav') renderFav();
+  if (p === 'search') { document.getElementById('q').value=''; document.getElementById('searchList').innerHTML=''; document.getElementById('searchEmpty').classList.remove('hidden'); }
+}
+
+function openConsole() {
+  if (!S.user) { toast('سجل الدخول أولاً'); authToggle(); return; }
+  if (S.user.role === 'user') { toast('لوحة المطور للمطورين فقط'); return; }
+  document.getElementById('storeView').classList.add('hidden');
+  document.getElementById('consoleView').classList.remove('hidden');
+  showConsolePage('list');
+}
+
+function closeConsole() {
+  document.getElementById('consoleView').classList.add('hidden');
+  document.getElementById('storeView').classList.remove('hidden');
+  showStore('home');
+}
+
+function showConsolePage(p) {
+  document.getElementById('c-list').classList.toggle('hidden', p !== 'list');
+  document.getElementById('c-edit').classList.toggle('hidden', p !== 'new' && p !== 'edit');
+  if (p === 'list') renderMyApps();
+  if (p === 'new') {
+    S.editingId = null;
+    document.getElementById('editTitle').textContent = 'تطبيق جديد';
+    document.getElementById('editStatus').className = 'inline-block mt-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full status-draft';
+    document.getElementById('editStatus').textContent = 'مسودة';
+    document.getElementById('editIconPreview').innerHTML = '<i class="fas fa-gamepad text-[#5a7a8a]"></i>';
+    clearEditForm();
+    switchTab('info');
+    document.getElementById('versionsList').innerHTML = '';
+    document.getElementById('noVersion').classList.remove('hidden');
+    document.getElementById('tabFilesBadge').classList.add('hidden');
+  }
+}
+
+function clearEditForm() {
+  ['i-name','i-pkg','i-web','d-short','d-full','iconUrl'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  document.getElementById('i-cat').value = '';
+  document.getElementById('i-pegi').value = '12';
+  document.getElementById('shortCount').textContent = '0/70';
+}
+
+function switchTab(t) {
+  S.currentTab = t;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+  ['files','desc','shots','info'].forEach(x => document.getElementById('tab-'+x).classList.toggle('hidden', x !== t));
+}
+
+function renderMyApps() {
+  if (!S.user) return;
+  let apps = DB.g().filter(g => g.ownerId === S.user.id || S.user.role === 'owner');
+  const q = (document.getElementById('consoleSearch')?.value || '').toLowerCase();
+  if (q) apps = apps.filter(g => g.name.toLowerCase().includes(q));
+  document.getElementById('appsCount').textContent = apps.length;
+  const list = document.getElementById('myAppsList');
+  const empty = document.getElementById('myAppsEmpty');
+  if (!apps.length) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  list.innerHTML = apps.map(g => `
+    <div class="console-card flex items-center gap-3 p-3">
+      <div class="w-1 h-12 rounded-full ${g.status==='approved'?'bg-emerald-500':g.status==='pending'?'bg-amber-400':'bg-[#2a4a5a]'} flex-shrink-0"></div>
+      <img src="${g.image}" class="w-11 h-11 rounded-lg object-cover bg-[#0d212b]" onerror="this.src='https://picsum.photos/seed/x/80/80'"/>
+      <div class="flex-1 min-w-0">
+        <div class="font-semibold text-sm text-white truncate">${g.name}</div>
+        <div class="text-[11px] text-[#6a8a9a]">${{pending:'قيد المراجعة',approved:'منشور',rejected:'مرفوض',draft:'مسودة'}[g.status]||g.status} • v${g.version}</div>
+      </div>
+      <button onclick="editApp('${g.id}')" class="w-9 h-9 rounded-lg bg-[#1a3340] flex items-center justify-center text-[#12a150]"><i class="fas fa-pen text-sm"></i></button>
+      <button onclick="delApp('${g.id}')" class="w-9 h-9 rounded-lg bg-[#1a3340] flex items-center justify-center text-[#f87171]"><i class="fas fa-trash text-sm"></i></button>
+    </div>
+  `).join('');
+}
+
+function filterMyApps() { renderMyApps(); }
+
+function editApp(id) {
+  const g = DB.g().find(x => x.id === id);
+  if (!g) return;
+  S.editingId = id;
+  document.getElementById('editTitle').textContent = g.name;
+  const stMap = { pending: ['status-pending','قيد المراجعة'], approved: ['status-approved','منشور'], rejected: ['status-rejected','مرفوض'], draft: ['status-draft','مسودة'] };
+  const [cls, txt] = stMap[g.status] || stMap.draft;
+  document.getElementById('editStatus').className = 'inline-block mt-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ' + cls;
+  document.getElementById('editStatus').textContent = txt;
+  document.getElementById('editIconPreview').innerHTML = `<img src="${g.image}" class="w-full h-full object-cover"/>`;
+  document.getElementById('i-name').value = g.name;
+  document.getElementById('i-cat').value = g.category;
+  document.getElementById('i-pkg').value = g.pkg || '';
+  document.getElementById('i-web').value = g.web || '';
+  document.getElementById('i-pegi').value = g.pegi || '12';
+  document.getElementById('d-short').value = g.short || '';
+  document.getElementById('d-full').value = g.description || '';
+  document.getElementById('shortCount').textContent = (g.short||'').length + '/70';
+  
+  // versions
+  if (g.apkName) {
+    document.getElementById('noVersion').classList.add('hidden');
+    document.getElementById('tabFilesBadge').classList.remove('hidden');
+    document.getElementById('versionsList').innerHTML = `
+      <div class="bg-[#0d212b] rounded-xl p-4 border border-[#1e3a48]">
+        <div class="flex justify-between items-start mb-2">
+          <div>
+            <div class="font-semibold text-sm text-white">${g.version} <span class="text-[#6a8a9a] font-normal">• رمز الإصدار: 1</span></div>
+            <div class="text-xs text-[#6a8a9a] mt-0.5">${g.apkName} • ${g.size||''}</div>
+          </div>
+          <span class="text-[10px] px-2 py-0.5 rounded-full ${g.status==='pending'?'status-pending':g.status==='approved'?'status-approved':'status-draft'}">${{pending:'قيد المراجعة',approved:'معتمد',rejected:'مرفوض'}[g.status]||'مسودة'}</span>
+        </div>
+        <div class="flex gap-2 mt-3">
+          <button onclick="toast('تنزيل (محاكاة)')" class="btn-console h-8 px-3 text-xs">تنزيل الملف</button>
+          <button onclick="toast('تم الحذف من المسودة')" class="h-8 px-3 rounded-lg bg-red-600/80 text-white text-xs"><i class="fas fa-trash"></i></button>
+        </div>
+        <div class="mt-3 pt-3 border-t border-[#1e3a48] text-[11px] text-[#5a7a8a] space-y-1">
+          <div>اسم الحزمة: <span class="text-[#8aabb8]" dir="ltr">${g.pkg||'—'}</span></div>
+          <div>الحجم: ${g.size||'—'}</div>
+        </div>
+      </div>`;
+  } else {
+    document.getElementById('noVersion').classList.remove('hidden');
+    document.getElementById('versionsList').innerHTML = '';
+    document.getElementById('tabFilesBadge').classList.add('hidden');
+  }
+  showConsolePage('edit');
+  switchTab('files');
+}
+
+function delApp(id) {
+  if (!confirm('حذف التطبيق؟')) return;
+  DB.save(DB.g().filter(x => x.id !== id));
+  toast('تم الحذف');
+  renderMyApps();
+  renderHome();
+}
+
+function openUploadModal() {
+  S.tempApk = null;
+  document.getElementById('apkSelected').classList.add('hidden');
+  document.getElementById('uploadProgress').classList.add('hidden');
+  document.getElementById('btnUpload').disabled = true;
+  document.getElementById('btnUpload').classList.add('opacity-50');
+  document.getElementById('apkFile').value = '';
+  document.getElementById('uploadModal').classList.remove('hidden');
+}
+function closeUploadModal() { document.getElementById('uploadModal').classList.add('hidden'); }
+
+function onApkSelected(input) {
+  const f = input.files[0];
+  if (!f) return;
+  if (!f.name.toLowerCase().endsWith('.apk')) { toast('صيغة APK فقط'); return; }
+  S.tempApk = f;
+  document.getElementById('apkSelected').textContent = f.name + ' (' + (f.size/1024/1024).toFixed(2) + ' ميجابايت)';
+  document.getElementById('apkSelected').classList.remove('hidden');
+  document.getElementById('btnUpload').disabled = false;
+  document.getElementById('btnUpload').classList.remove('opacity-50');
+}
+
+function doUploadApk() {
+  if (!S.tempApk) return;
+  document.getElementById('uploadProgress').classList.remove('hidden');
+  let pct = 0;
+  const bar = document.getElementById('progBar');
+  const pctEl = document.getElementById('progPct');
+  const iv = setInterval(() => {
+    pct += 8 + Math.random()*12;
+    if (pct >= 100) {
+      pct = 100; clearInterval(iv);
+      // save version to current editing app or create draft
+      finishUpload();
+    }
+    bar.style.width = pct + '%';
+    pctEl.textContent = Math.floor(pct) + '%';
+  }, 120);
+}
+
+function finishUpload() {
+  const f = S.tempApk;
+  let all = DB.g();
+  if (S.editingId) {
+    const g = all.find(x => x.id === S.editingId);
+    if (g) {
+      g.apkName = f.name;
+      g.size = (f.size/1024/1024).toFixed(2) + ' MB';
+      if (!g.version) g.version = '1.0.0';
+      DB.save(all);
+      toast('تم رفع الملف');
+      closeUploadModal();
+      editApp(S.editingId);
+    }
+  } else {
+    // create draft first if needed
+    toast('احفظ معلومات التطبيق أولاً من تبويب "معلومة" ثم ارفع الملف');
+    closeUploadModal();
+    switchTab('info');
+  }
+}
+
+function saveInfo() {
+  const name = document.getElementById('i-name').value.trim();
+  const cat = document.getElementById('i-cat').value;
+  if (!name) return toast('أدخل الاسم');
+  if (!cat) return toast('اختر الفئة');
+
+  let all = DB.g();
+  if (S.editingId) {
+    const g = all.find(x => x.id === S.editingId);
+    if (g) {
+      g.name = name; g.category = cat;
+      g.pkg = document.getElementById('i-pkg').value.trim();
+      g.web = document.getElementById('i-web').value.trim();
+      g.pegi = document.getElementById('i-pegi').value;
+      const icon = document.getElementById('iconUrl').value.trim();
+      if (icon) g.image = icon;
+      DB.save(all);
+      document.getElementById('editTitle').textContent = name;
+      toast('تم الحفظ');
+    }
+  } else {
+    const id = String(Date.now());
+    const icon = document.getElementById('iconUrl').value.trim() || `https://picsum.photos/seed/${id}/200/200`;
+    all.unshift({
+      id, name, category: cat, version: '1.0.0', short: '', description: '',
+      image: icon, downloads: 0, status: 'draft', ownerId: S.user.id, ownerName: S.user.name,
+      size: '', rating: 0, editor: false, pegi: document.getElementById('i-pegi').value,
+      pkg: document.getElementById('i-pkg').value.trim(), web: document.getElementById('i-web').value.trim(),
+      createdAt: Date.now(), apkName: ''
+    });
+    DB.save(all);
+    S.editingId = id;
+    document.getElementById('editTitle').textContent = name;
+    document.getElementById('editIconPreview').innerHTML = `<img src="${icon}" class="w-full h-full object-cover"/>`;
+    toast('تم إنشاء المسودة');
+  }
+}
+
+function saveDesc() {
+  if (!S.editingId) return toast('احفظ المعلومات الأساسية أولاً');
+  const all = DB.g();
+  const g = all.find(x => x.id === S.editingId);
+  if (g) {
+    g.short = document.getElementById('d-short').value.trim();
+    g.description = document.getElementById('d-full').value.trim();
+    DB.save(all);
+    toast('تم حفظ الوصف');
+  }
+}
+
+function submitForReview() {
+  if (!S.editingId) return toast('أنشئ التطبيق أولاً');
+  const all = DB.g();
+  const g = all.find(x => x.id === S.editingId);
+  if (!g) return;
+  if (!g.apkName) return toast('يجب رفع ملف APK أولاً من تبويب الملفات');
+  if (!g.name || !g.category) return toast('أكمل تبويب معلومة');
+  if (!g.description) return toast('أضف وصفاً من تبويب الأوصاف');
+  g.status = 'pending';
+  DB.save(all);
+  document.getElementById('editStatus').className = 'inline-block mt-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full status-pending';
+  document.getElementById('editStatus').textContent = 'قيد المراجعة';
+  toast('تم تقديم الطلب للمراجعة');
+  renderHome();
+}
+
+function previewIcon(url) {
+  if (url) document.getElementById('editIconPreview').innerHTML = `<img src="${url}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i class=\\'fas fa-gamepad text-[#5a7a8a]\\'></i>'"/>`;
+}
+
+// Store rendering
+function row(g) {
+  return `<div class="card flex items-center gap-3 p-3 cursor-pointer" onclick="openSheet('${g.id}')">
+    <img src="${g.image}" class="w-14 h-14 rounded-xl object-cover bg-gray-100 flex-shrink-0"/>
+    <div class="flex-1 min-w-0"><h3 class="font-semibold text-sm truncate">${g.name}</h3>
+    <p class="text-xs text-gray-500 truncate">${g.description || g.category}</p><p class="text-[11px] text-gray-400">${g.ownerName} • ${g.category}</p>
+    <div class="text-[11px] text-gray-400 mt-0.5"><i class="fas fa-download text-[9px]"></i> ${fmt(g.downloads)} • v${g.version}</div></div>
+    <button onclick="event.stopPropagation();openSheet('${g.id}')" class="btn-cyan h-8 px-3 text-xs">تحميل</button></div>`;
+}
+function card(g) {
+  return `<div class="card flex-shrink-0 w-32 cursor-pointer" onclick="openSheet('${g.id}')">
+    <img src="${g.image}" class="w-full h-32 object-cover rounded-t-xl bg-gray-100"/>
+    <div class="p-2"><h3 class="font-semibold text-xs truncate">${g.name}</h3>
+    <div class="text-[10px] text-gray-400 mt-0.5">${fmt(g.downloads)}</div></div></div>`;
+}
+function renderHome() {
+  let gs = DB.g().filter(g => g.status === 'approved');
+  if (S.cat !== 'all') gs = gs.filter(g => g.category === S.cat);
+  document.getElementById('editorRow').innerHTML = gs.filter(g => g.editor).map(card).join('') || '<p class="text-sm text-gray-400 py-4">لا يوجد</p>';
+  const top = [...gs].sort((a,b) => b.downloads - a.downloads);
+  document.getElementById('topCount').textContent = top.length + ' لعبة';
+  document.getElementById('topList').innerHTML = top.map(row).join('');
+  document.getElementById('latestList').innerHTML = [...gs].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,8).map(row).join('');
+}
+function doSearch() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const list = document.getElementById('searchList'); const empty = document.getElementById('searchEmpty');
+  if (!q) { list.innerHTML=''; empty.classList.remove('hidden'); return; }
+  const res = DB.g().filter(g => g.status==='approved' && (g.name.toLowerCase().includes(q)||g.category.includes(q)||g.ownerName.toLowerCase().includes(q)));
+  empty.classList.toggle('hidden', !!res.length); empty.textContent = res.length ? '' : 'لا توجد نتائج';
+  list.innerHTML = res.map(row).join('');
+}
+function renderFav() {
+  const ids = DB.fav();
+  const gs = DB.g().filter(g => ids.includes(g.id) && g.status==='approved');
+  document.getElementById('favList').innerHTML = gs.map(row).join('');
+  document.getElementById('favEmpty').classList.toggle('hidden', !!gs.length);
+}
+function openSheet(id) {
+  const g = DB.g().find(x => x.id === id); if (!g) return;
+  S.game = g;
+  document.getElementById('sImg').src = g.image;
+  document.getElementById('sName').textContent = g.name;
+  document.getElementById('sDev').textContent = g.ownerName;
+  document.getElementById('sCat').textContent = g.category;
+  document.getElementById('sVer').textContent = 'v'+g.version;
+  document.getElementById('sSize').textContent = g.size||'';
+  document.getElementById('sDesc').textContent = g.description;
+  document.getElementById('sheet').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet() { document.getElementById('sheet').classList.add('hidden'); document.body.style.overflow = ''; }
+function doDownload() {
+  if (!S.game) return;
+  const all = DB.g(); const g = all.find(x => x.id === S.game.id);
+  if (g) { g.downloads++; DB.save(all); renderHome(); }
+  toast('جاري التحميل: ' + S.game.name);
+}
+
+function authToggle() {
+  if (S.user) { if (confirm('خروج؟')) { S.user=null; DB.saveU(null); updAuth(); closeConsole(); showStore('home'); toast('تم الخروج'); } }
+  else document.getElementById('authM').classList.remove('hidden');
+}
+function closeAuth() { document.getElementById('authM').classList.add('hidden'); }
+function login(r) {
+  const m = { user:{id:'u1',name:'زائر',role:'user'}, developer:{id:'dev1',name:'مطور الأساطير',role:'developer'}, owner:{id:'owner',name:'المالك',role:'owner'} };
+  S.user = m[r]; DB.saveU(S.user); updAuth(); closeAuth(); toast('مرحباً '+S.user.name);
+  if (r === 'developer' || r === 'owner') openConsole();
+}
+function updAuth() {
+  const b = document.getElementById('authBtn');
+  if (S.user) b.innerHTML = `<i class="fas fa-user text-xs"></i><span>${S.user.name.split(' ')[0]}</span>`;
+  else b.innerHTML = `<i class="fab fa-google text-xs"></i><span>دخول</span>`;
+}
+function fmt(n) { if (n>=1e6) return (n/1e6).toFixed(1)+'M'; if (n>=1e3) return (n/1e3).toFixed(1)+'K'; return n; }
+function toast(m) {
+  const t = document.getElementById('toast'); t.textContent = m;
+  t.classList.remove('opacity-0','pointer-events-none','scale-95'); t.classList.add('opacity-100','scale-100');
+  clearTimeout(window._t); window._t = setTimeout(() => { t.classList.add('opacity-0','pointer-events-none','scale-95'); t.classList.remove('opacity-100','scale-100'); }, 2500);
+}
+
+init();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const sb = supabase.createClient('https://tdunfryubmedlefucdso.supabase.co', 'sb_publishable_QaUrtMv6yk3dqcAYNkQ5rA_8Koa056_');
+let CACHE = [];
+const clean = v => String(v ?? '').replace(/[<>"'`\\]/g, '');
+DB.g = () => CACHE;
+DB.save = () => {};
+DB.u = () => S.user;
+DB.saveU = () => {};
+
+async function loadGames() {
+  const { data, error } = await sb.from('games').select('*').order('created_at', { ascending: false });
+  if (error) return toast('خطأ: ' + error.message);
+  CACHE = data.map(r => ({
+    id: r.id, ownerId: r.owner_id, ownerName: clean(r.owner_name), name: clean(r.name),
+    category: clean(r.category), description: clean(r.description), short: '', version: clean(r.version),
+    image: /^https:\/\//.test(r.image_url || '') ? clean(r.image_url) : 'https://picsum.photos/seed/' + r.id + '/200/200',
+    downloads: r.downloads, status: r.status, apkName: r.file_url || '', size: ''
+  }));
+  renderHome();
+  if (S.user) renderMyApps();
+}
+
+function setUser(u) {
+  S.user = u ? { id: u.id, name: clean(u.email.split('@')[0]), role: 'developer' } : null;
+  updAuth();
+}
+
+document.querySelector('#authM .space-y-2').innerHTML = `
+  <input id="em" type="email" placeholder="البريد الإلكتروني" class="w-full p-3 rounded-xl border border-gray-200 text-gray-900">
+  <input id="pw" type="password" placeholder="كلمة السر (6 أحرف على الأقل)" class="w-full p-3 rounded-xl border border-gray-200 text-gray-900">
+  <button onclick="doAuth(false)" class="btn-cyan w-full h-11">دخول</button>
+  <button onclick="doAuth(true)" class="w-full h-11 rounded-xl border border-gray-200 text-gray-700">حساب جديد</button>`;
+
+async function doAuth(isNew) {
+  const cred = { email: document.getElementById('em').value.trim(), password: document.getElementById('pw').value };
+  const { data, error } = isNew ? await sb.auth.signUp(cred) : await sb.auth.signInWithPassword(cred);
+  if (error) return toast(error.message);
+  if (!data.session) return toast('أكد بريدك ثم ادخل');
+  setUser(data.user); closeAuth(); await loadGames(); toast('مرحباً ' + S.user.name);
+}
+
+authToggle = async function () {
+  if (!S.user) return document.getElementById('authM').classList.remove('hidden');
+  if (!confirm('خروج؟')) return;
+  await sb.auth.signOut(); setUser(null); closeConsole(); await loadGames();
+};
+
+async function push(values) {
+  const g = CACHE.find(x => x.id === S.editingId);
+  if (g && g.status === 'approved') values.status = 'pending';
+  const q = S.editingId
+    ? sb.from('games').update(values).eq('id', S.editingId)
+    : sb.from('games').insert({ ...values, owner_name: S.user.name });
+  const { data, error } = await q.select().single();
+  if (error) { toast('خطأ: ' + error.message); return false; }
+  S.editingId = data.id; await loadGames(); return true;
+}
+
+saveInfo = async function () {
+  const name = document.getElementById('i-name').value.trim(), category = document.getElementById('i-cat').value;
+  if (!name || !category) return toast('أدخل الاسم والفئة');
+  const values = { name, category }, icon = document.getElementById('iconUrl').value.trim();
+  if (icon) values.image_url = icon;
+  if (await push(values)) { document.getElementById('editTitle').textContent = name; toast('تم الحفظ'); }
+};
+
+saveDesc = async function () {
+  if (!S.editingId) return toast('احفظ المعلومات الأساسية أولاً');
+  if (await push({ description: document.getElementById('d-full').value.trim() })) toast('تم حفظ الوصف');
+};
+
+doUploadApk = () => toast('رفع الملف نضيفوه في الخطوة 4');
+delApp = () => toast('الحذف نضيفوه في الخطوة 4');
+doDownload = () => toast('التحميل نضيفوه في الخطوة 4');
+
+sb.auth.getSession().then(({ data }) => { setUser(data.session?.user); loadGames(); });
+</script>
+<style>
+  body, .store-bg { background:#fff; }
+  #storeView > header { background:#12a150; border:0; color:#fff; }
+  #storeView > header .font-bold, #storeView > header .text-\[9px\] { color:#fff; }
+  #authBtn { background:#fff !important; color:#0b6b35 !important; }
+  #storeView > header .pb-2 button { background:#fff; height:48px; }
+  #cats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  #cats .chip { border-radius:14px; padding:10px 2px; font-size:12px; background:#f2f7f4; border:0; }
+  #cats .chip::before { display:block; font-size:22px; content:'🎮'; }
+  #cats [data-c="أكشن"]::before { content:'⚔️'; } #cats [data-c="مغامرات"]::before { content:'🗺️'; }
+  #cats [data-c="سباق"]::before { content:'🏎️'; } #cats [data-c="ألغاز"]::before { content:'🧩'; }
+  #cats [data-c="رياضة"]::before { content:'⚽'; } #cats [data-c="استراتيجية"]::before { content:'♟️'; }
+  #cats .chip.on { background:#12a150; }
+  #sheet > div:last-child { top:0; max-height:100vh; border-radius:0; }
+  #sImg { width:112px; height:112px; }
+</style>
+<script>
+const DEMO = [['بطل الظل','أكشن'],['سباق الصحراء','سباق'],['مغامرة الكرة','مغامرات'],['نجوم الملعب','رياضة']]
+  .map(([name, category], i) => ({ name, category, i }));
+const oldHome = renderHome;
+renderHome = function () {
+  oldHome();
+  if (CACHE.some(g => g.status === 'approved')) return;
+  const list = DEMO.filter(d => S.cat === 'all' || d.category === S.cat).map(d => `
+    <div class="flex items-center gap-3 p-3 border-b border-gray-100">
+      <b class="text-gray-300 w-4">${d.i + 1}</b>
+      <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-white text-2xl font-bold" style="background:hsl(${d.i * 80 + 140} 60% 40%)">${d.name[0]}</div>
+      <div class="flex-1"><div class="font-semibold text-sm">${d.name}</div><div class="text-xs text-gray-500">${d.category} • مثال تجريبي</div></div>
+      <span class="btn-cyan h-9 w-9 flex items-center justify-center"><i class="fas fa-download"></i></span>
+    </div>`).join('');
+  document.getElementById('topList').innerHTML = list;
+  document.getElementById('latestList').innerHTML = '';
+  document.getElementById('topCount').textContent = 'أمثلة';
+};
+renderHome();
+</script>
+</body>
+</html>
