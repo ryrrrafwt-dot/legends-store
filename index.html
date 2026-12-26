@@ -863,25 +863,37 @@ sb.auth.getSession().then(({ data }) => { setUser(data.session?.user); loadGames
   #sheet > div:last-child { top:0; max-height:100vh; border-radius:0; }
   #sImg { width:112px; height:112px; }
 </style>
+
 <script>
-const DEMO = [['بطل الظل','أكشن'],['سباق الصحراء','سباق'],['مغامرة الكرة','مغامرات'],['نجوم الملعب','رياضة']]
-  .map(([name, category], i) => ({ name, category, i }));
-const oldHome = renderHome;
-renderHome = function () {
-  oldHome();
-  if (CACHE.some(g => g.status === 'approved')) return;
-  const list = DEMO.filter(d => S.cat === 'all' || d.category === S.cat).map(d => `
-    <div class="flex items-center gap-3 p-3 border-b border-gray-100">
-      <b class="text-gray-300 w-4">${d.i + 1}</b>
-      <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-white text-2xl font-bold" style="background:hsl(${d.i * 80 + 140} 60% 40%)">${d.name[0]}</div>
-      <div class="flex-1"><div class="font-semibold text-sm">${d.name}</div><div class="text-xs text-gray-500">${d.category} • مثال تجريبي</div></div>
-      <span class="btn-cyan h-9 w-9 flex items-center justify-center"><i class="fas fa-download"></i></span>
-    </div>`).join('');
-  document.getElementById('topList').innerHTML = list;
-  document.getElementById('latestList').innerHTML = '';
-  document.getElementById('topCount').textContent = 'أمثلة';
+openUploadModal = async function () {
+  if (!S.editingId) return toast('احفظ معلومات التطبيق أولاً');
+  const url = (prompt('الصق رابط تحميل ملف APK (يبدأ بـ https://)') || '').trim();
+  if (!url) return;
+  if (!/^https:\/\/[^\s<>"'`\\]+$/.test(url)) return toast('رابط غير صالح');
+  const id = S.editingId;
+  if (await push({ file_url: url })) { toast('تم حفظ الرابط'); editApp(id); }
 };
-renderHome();
+
+submitForReview = async function () {
+  const g = CACHE.find(x => x.id === S.editingId);
+  if (!g) return toast('أنشئ التطبيق أولاً');
+  if (!g.apkName) return toast('أضف رابط التحميل أولاً');
+  if (!g.description) return toast('أضف وصفاً أولاً');
+  if (await push({ status: 'pending' })) { editApp(S.editingId); toast('تم تقديم الطلب للمراجعة'); }
+};
+
+doDownload = function () {
+  const url = S.game && S.game.apkName;
+  if (!/^https:\/\//.test(url || '')) return toast('لا يوجد ملف');
+  location.href = url;
+};
+
+delApp = async function (id) {
+  if (!confirm('حذف التطبيق؟')) return;
+  const { data, error } = await sb.from('games').delete().eq('id', id).select();
+  if (error || !data.length) return toast('تعذر الحذف');
+  await loadGames(); toast('تم الحذف');
+};
 </script>
 </body>
 </html>
