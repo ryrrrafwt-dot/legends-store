@@ -895,5 +895,55 @@ delApp = async function (id) {
   await loadGames(); toast('تم الحذف');
 };
 </script>
+<script>
+const okImg = u => /^https:\/\/[^\s<>"'`\\]+$/.test(u || '');
+async function sendImage(f) {
+  const ext = { 'image/png':'png', 'image/jpeg':'jpg', 'image/webp':'webp' }[f.type];
+  if (!ext || f.size > 2 * 1024 * 1024) { toast('صورة PNG أو JPG أقل من 2 ميغا'); return null; }
+  const path = S.user.id + '/' + crypto.randomUUID() + '.' + ext;
+  const { error } = await sb.storage.from('images').upload(path, f);
+  if (error) { toast('خطأ: ' + error.message); return null; }
+  return sb.storage.from('images').getPublicUrl(path).data.publicUrl;
+}
+async function pickImages(input, isIcon) {
+  if (!S.editingId) return toast('احفظ معلومات اللعبة أولاً');
+  const id = S.editingId, urls = [];
+  toast('جاري الرفع...');
+  for (const f of [...input.files].slice(0, 5)) { const u = await sendImage(f); if (u) urls.push(u); }
+  input.value = '';
+  if (!urls.length) return;
+  if (await push(isIcon ? { image_url: urls[0] } : { screenshots: urls })) {
+    if (isIcon) previewIcon(urls[0]); else showShots('myShots', urls);
+    toast('تم رفع الصور');
+  }
+}
+function showShots(boxId, urls) {
+  document.getElementById(boxId).innerHTML = (urls || []).filter(okImg)
+    .map(u => `<img src="${u}" class="h-40 rounded-xl flex-shrink-0">`).join('');
+}
+
+const iconBtn = document.querySelector('button[onclick*="iconUrl"]');
+iconBtn.outerHTML = '<label class="console-label">صورة الغلاف</label><input type="file" accept="image/png,image/jpeg,image/webp" class="console-input" onchange="pickImages(this,true)">';
+
+const shotsTitle = [...document.querySelectorAll('h3')].find(h => h.textContent.trim() === 'لقطات الشاشة');
+shotsTitle.parentElement.innerHTML = `<h3 class="font-bold text-sm text-white mb-2">لقطات الشاشة</h3>
+  <p class="text-xs text-[#6a8a9a] mb-3">اختر حتى 5 صور دفعة واحدة</p>
+  <input type="file" multiple accept="image/png,image/jpeg,image/webp" class="console-input" onchange="pickImages(this,false)">
+  <div id="myShots" class="flex gap-2 overflow-x-auto mt-3"></div>`;
+
+document.getElementById('sDesc').insertAdjacentHTML('afterend', '<div id="sShots" class="flex gap-2 overflow-x-auto mt-4"></div>');
+
+async function fetchShots(id, boxId) {
+  showShots(boxId, []);
+  const { data } = await sb.from('games').select('screenshots').eq('id', id).single();
+  showShots(boxId, data?.screenshots);
+}
+const oldSheet = openSheet;
+openSheet = id => { oldSheet(id); fetchShots(id, 'sShots'); };
+const oldPage = showConsolePage;
+showConsolePage = p => { if (p === 'new') showShots('myShots', []); oldPage(p); };
+const oldEdit = editApp;
+editApp = id => { oldEdit(id); fetchShots(id, 'myShots'); };
+</script>
 </body>
 </html>
